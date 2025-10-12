@@ -1,14 +1,4 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Hide loading overlay
-    const pageLoader = document.getElementById('pageLoader');
-    setTimeout(() => {
-        if (pageLoader) {
-            pageLoader.classList.add('hidden');
-            setTimeout(() => {
-                pageLoader.style.display = 'none';
-            }, 500);
-        }
-    }, 1500);
     const header = document.getElementById('header');
     const navLinks = document.querySelectorAll('.nav-link');
     const navItems = document.getElementById('navItems');
@@ -123,81 +113,34 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Enhanced parallax effect for background elements
+    // Parallax effect for background elements
     window.addEventListener('scroll', function() {
         const scrolled = window.pageYOffset;
         const parallaxElements = document.querySelectorAll('.blur-bg');
-        const heroRight = document.querySelector('.hero-right');
-        const statsCards = document.querySelectorAll('.stat-card');
         
         parallaxElements.forEach((element, index) => {
-            const speed = 0.3 + (index * 0.15);
-            const rotation = scrolled * 0.1;
-            element.style.transform = `translateY(${scrolled * speed}px) rotate(${rotation}deg)`;
-        });
-
-        // Parallax for hero right section
-        if (heroRight) {
-            const speed = 0.2;
-            heroRight.style.transform = `translateY(${scrolled * speed}px)`;
-        }
-
-        // Floating animation for stats cards
-        statsCards.forEach((card, index) => {
-            const speed = 0.1 + (index * 0.05);
-            const rotation = Math.sin(scrolled * 0.01 + index) * 2;
-            card.style.transform += ` rotate(${rotation}deg)`;
+            const speed = 0.5 + (index * 0.1);
+            element.style.transform = `translateY(${scrolled * speed}px)`;
         });
     });
 
-    // Enhanced loading animation for elements
-    const loadingElements = document.querySelectorAll('.hero-left, .hero-right, .compliance-title, .compliance-description, .feature-card, .stat-card');
+    // Loading animation for elements
+    const loadingElements = document.querySelectorAll('.hero-left, .hero-right, .compliance-title, .compliance-description');
     const loadingObserver = new IntersectionObserver(function(entries) {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('loaded');
-                // Add staggered animation for multiple elements
-                if (entry.target.classList.contains('feature-card')) {
-                    const delay = Array.from(loadingElements).indexOf(entry.target) * 100;
-                    setTimeout(() => {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                    }, delay);
-                }
                 loadingObserver.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    }, { threshold: 0.1 });
 
     loadingElements.forEach(el => {
         el.classList.add('loading');
         loadingObserver.observe(el);
     });
 
-    // Typing animation for hero title
-    function typeWriter(element, text, speed = 50) {
-        let i = 0;
-        element.innerHTML = '';
-        function type() {
-            if (i < text.length) {
-                element.innerHTML += text.charAt(i);
-                i++;
-                setTimeout(type, speed);
-            }
-        }
-        type();
-    }
-
-    // Initialize typing animation for main title
-    const heroTitle = document.querySelector('.hero-title h1');
-    if (heroTitle) {
-        const originalText = heroTitle.innerHTML;
-        setTimeout(() => {
-            typeWriter(heroTitle, originalText, 30);
-        }, 1000);
-    }
-
-    // Enhanced button interactions with ripple effect
+    // Enhanced button interactions
     const allButtons = document.querySelectorAll('.btn');
     allButtons.forEach(button => {
         button.addEventListener('mousedown', function() {
@@ -211,49 +154,7 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('mouseleave', function() {
             this.style.transform = '';
         });
-
-        // Add ripple effect
-        button.addEventListener('click', function(e) {
-            const ripple = document.createElement('span');
-            const rect = this.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height);
-            const x = e.clientX - rect.left - size / 2;
-            const y = e.clientY - rect.top - size / 2;
-            
-            ripple.style.cssText = `
-                position: absolute;
-                border-radius: 50%;
-                background: rgba(255, 255, 255, 0.6);
-                transform: scale(0);
-                animation: ripple 0.6s linear;
-                width: ${size}px;
-                height: ${size}px;
-                left: ${x}px;
-                top: ${y}px;
-                pointer-events: none;
-            `;
-            
-            this.style.position = 'relative';
-            this.style.overflow = 'hidden';
-            this.appendChild(ripple);
-            
-            setTimeout(() => {
-                ripple.remove();
-            }, 600);
-        });
     });
-
-    // Add ripple animation CSS
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes ripple {
-            to {
-                transform: scale(4);
-                opacity: 0;
-            }
-        }
-    `;
-    document.head.appendChild(style);
 
     // Form validation (if forms are added later)
     function validateEmail(email) {
